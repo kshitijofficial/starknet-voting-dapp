@@ -1,0 +1,1 @@
+export const CONTRACT_ADDRESS = "Enter you contract address here";
