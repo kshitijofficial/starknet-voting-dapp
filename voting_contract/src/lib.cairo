@@ -1,6 +1,21 @@
 use starknet::ContractAddress;
 use starknet::get_caller_address;
 //What is TContractState with ref self and @?
+/*
+------------------------------------------------------------
+🧩 IVote Interface Notes
+
+- `TContractState`: Generic type representing the contract’s storage.
+- `ref self: TContractState`: Mutable reference → can modify storage.
+  (Similar to `&mut self` in Rust.)
+- `self: @TContractState`: Immutable reference → read-only access.
+  (Similar to `&self` in Rust.)
+
+Use `ref self` for functions that change state,
+and `@self` for functions that only read state.
+------------------------------------------------------------
+*/
+
 #[starknet::interface]
 trait IVote<TContractState> {
     fn register_voter(ref self: TContractState, voter: ContractAddress);
