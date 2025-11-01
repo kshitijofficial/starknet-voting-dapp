@@ -7,7 +7,9 @@ const VotingStatus = ({ account }) => {
    
     const [isLoading, setIsLoading] = useState(false);
     const [errorMessage, setErrorMessage] = useState(null);
-    const voteStatus = true;
+    const [voteStatus,setVoteStatus] = useState(null);
+    const [hasChecked,setHasChecked] = useState(false);
+
     const fetchVoteStatus = async () => {
         if (!account) {
             setErrorMessage("Please connect your wallet first");
@@ -17,8 +19,30 @@ const VotingStatus = ({ account }) => {
         setIsLoading(true);
         setErrorMessage(null);
         try {
-           
-        
+           const contract = new Contract(voteAbi.abi,CONTRACT_ADDRESS,account);
+           const result = await contract.get_vote_status();
+           console.log("result:",result);
+           let voteCounts;
+
+           if (Array.isArray(result)){
+            voteCounts = result.map(count=>{
+                const num = Number(count);
+                return num;
+            })
+           }else if (typeof result==='object' && result!==null){
+                voteCounts=[
+                    Number(result[0] || result['0'] || 0),
+                    Number(result[1] || result['1'] || 0),
+                    Number(result[2] || result['2'] || 0),
+                    Number(result[3] || result['3'] || 0),
+                ]
+            }
+           else{
+            voteCounts = [0,0,0,0];
+            console.warn('Unexpected result format, using defaults',result);
+           }
+           setVoteStatus(voteCounts);
+           setHasChecked(true)
          
         } catch (error) {
             console.error("❌ Error fetching vote status:", error);
@@ -49,13 +73,13 @@ const VotingStatus = ({ account }) => {
                 <div className="status-display status-success">
                     <strong>Vote Results:</strong>
                     <div style={{ marginTop: '0.5rem', fontSize: '0.9em' }}>
-                        <div>✅ Yes Votes: 1</div>
-                        <div>❌ No Votes: 4</div>
+                        <div>✅ Yes Votes: {voteStatus[0]}</div>
+                        <div>❌ No Votes: {voteStatus[1]}</div>
                         <div style={{ marginTop: '0.5rem', fontWeight: 'bold' }}>
-                            Total Votes Cast: 2
+                            Total Votes Cast: {voteStatus[2]}
                         </div>
                         <div style={{ fontSize: '0.85em', color: 'var(--text-muted)' }}>
-                            Total Registered Voters: 5
+                            Total Registered Voters: {voteStatus[3]}
                         </div>
                     </div>
                 </div>

@@ -7,7 +7,7 @@ const VoterRegistration = ({ account }) => {
     const [isLoading, setIsLoading] = useState(false);
     const [errorMessage, setErrorMessage] = useState(null);
     const [successMessage, setSuccessMessage] = useState(null);
-
+    const voterAddressRef = useRef(null)
 
     const handleVoterRegistration = async (e) => {
         e.preventDefault();
@@ -28,7 +28,10 @@ const VoterRegistration = ({ account }) => {
         setSuccessMessage(null);
 
         try {
-           
+           const contract = new Contract(voteAbi.abi,CONTRACT_ADDRESS,account);
+           await contract.register_voter(account.address);
+           setSuccessMessage(`Voter Registration Successful`)
+           voterAddressRef.current.value =  ""
         } catch (error) {
             console.error("Error registering voter:", error);
             setErrorMessage("Failed to register voter. Please check the address and try again.");
@@ -54,7 +57,7 @@ const VoterRegistration = ({ account }) => {
                     </label>
                     <input
                         id="voterAddress"
-                       
+                        ref={voterAddressRef}
                         type="text"
                         className="form-input"
                         placeholder="0x..."

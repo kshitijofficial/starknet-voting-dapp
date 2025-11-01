@@ -6,7 +6,8 @@ import { CONTRACT_ADDRESS } from "../../constants/contractAddress";
 const RegistrationChecker = ({ account }) => {
     const [isLoading, setIsLoading] = useState(false);
     const [errorMessage, setErrorMessage] = useState(null);
-    const registrationStatus = true;
+    const [registrationStatus,setRegistrationStatus] = useState(null);
+    const [hasChecked,setHasChecked] = useState(false);
 
     const checkVoterRegistrationStatus = async () => {
         if (!account) {
@@ -17,7 +18,10 @@ const RegistrationChecker = ({ account }) => {
         setIsLoading(true);
         setErrorMessage(null);
         try {
-          
+           const contract = new Contract(voteAbi.abi,CONTRACT_ADDRESS,account);
+           const result = await contract.is_voter_registered(account.address);
+           setRegistrationStatus(result);
+           setHasChecked(true);
         } catch (error) {
             console.error("Error checking registration:", error);
             setErrorMessage("Failed to check registration status. Please try again.");
@@ -26,8 +30,11 @@ const RegistrationChecker = ({ account }) => {
         }
     };
 
-
-
+    useEffect(()=>{
+        if (account && !hasChecked){
+            checkVoterRegistrationStatus();
+        }
+    },[account])
     return (
         <div className="voting-card">
             <div className="card-header">

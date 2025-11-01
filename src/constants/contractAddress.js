@@ -1,1 +1,1 @@
-export const CONTRACT_ADDRESS = "Enter you contract address here";
+export const CONTRACT_ADDRESS = "0x411ee6b8326ebc12d2cf79a582c7879fdc86b235ca7aca583ead9f52fdb0e71";

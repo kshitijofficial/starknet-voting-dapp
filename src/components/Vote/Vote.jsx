@@ -7,7 +7,8 @@ const VotingPanel = ({ account }) => {
 
     const [isLoading, setIsLoading] = useState(false);
     const [errorMessage, setErrorMessage] = useState(null);
-    const successMessage = "Successful"
+    const [successMessage, setSuccessMessage] = useState(null);
+    const voteChoiceRef = useRef();
     const handleVoteSubmission = async (e) => {
         e.preventDefault();
 
@@ -33,7 +34,10 @@ const VotingPanel = ({ account }) => {
         setSuccessMessage(null);
 
         try {
-            
+          const contract = new Contract(voteAbi.abi,CONTRACT_ADDRESS,account);
+           await contract.vote(numericChoice);
+           setSuccessMessage(`Vote Successful`)
+           voteChoiceRef.current.value =  ""
         } catch (error) {
             console.error("❌ Error submitting vote:", error);
 
@@ -77,6 +81,7 @@ const VotingPanel = ({ account }) => {
                         className="form-input"
                         disabled={isLoading}
                         defaultValue=""
+                        ref={voteChoiceRef}
                     >
                         <option value="" disabled>Select your vote...</option>
                         <option value="1">✅ Yes</option>

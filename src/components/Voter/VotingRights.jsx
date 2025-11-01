@@ -6,9 +6,8 @@ import { CONTRACT_ADDRESS } from "../../constants/contractAddress";
 const VotingRightsChecker = ({ account }) => {
     const [isLoading, setIsLoading] = useState(false);
     const [errorMessage, setErrorMessage] = useState(null);
-
-    const votingRights = true;
-    const hasChecked = true;
+     const [votingRights,setvotingRights] = useState(false);
+     const [hasChecked,setHasChecked] = useState(false);
     const checkVotingRights = async () => {
         if (!account) {
             setErrorMessage("Please connect your wallet first");
@@ -18,7 +17,10 @@ const VotingRightsChecker = ({ account }) => {
         setIsLoading(true);
         setErrorMessage(null);
         try {
-           
+           const contract = new Contract(voteAbi.abi,CONTRACT_ADDRESS,account);
+           const result = await contract.voter_can_vote(account.address);
+           setvotingRights(result);
+           setHasChecked(true)
         } catch (error) {
             console.error("Error checking voting rights:", error);
             setErrorMessage("Failed to check voting rights. Please try again.");
@@ -26,8 +28,12 @@ const VotingRightsChecker = ({ account }) => {
             setIsLoading(false);
         }
     };
-
-
+    useEffect(() => {
+        if (account && !hasChecked) {
+            checkVotingRights();
+        }
+    }, [account]);
+    
     return (
         <div className="voting-card">
             <div className="card-header">
